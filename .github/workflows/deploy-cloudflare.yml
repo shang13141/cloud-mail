@@ -69,8 +69,13 @@ jobs:
             exit 1
           fi
           
-          if ! jq -e 'type == "array"' <<< "$DOMAIN" ; then
-            echo "❌ DOMAIN variable must be a JSON array (e.g., [\"example.com\"])."
+          if jq -e 'type == "array" and length > 0 and all(.[]; type == "string" and length > 0)' <<< "$DOMAIN" >/dev/null 2>&1; then
+            echo "✅ DOMAIN is configured as a JSON array."
+          elif [ -n "$DOMAIN" ]; then
+            DOMAIN=$(jq -c -n -r --arg domain "$DOMAIN" '[$domain]')
+            echo "✅ Converted plain DOMAIN value to a JSON array."
+          else
+            echo "❌ DOMAIN variable cannot be empty."
             exit 1
           fi
           
